@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>黑勢力｜共用行動積分</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0b0b0c;--card:#171719;--card2:#202024;--text:#f6f1e8;--muted:#a8a198;--gold:#d9ad69;--gold2:#f1d49b;--line:#383229;--ok:#67c48d;--bad:#dc7d76}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#080809,#111113 55%,#0b0b0c);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button,input,select{font:inherit} .wrap{max-width:780px;margin:auto;padding:14px 12px 105px}
+.hero,.panel,.task{border:1px solid #332f29;background:#151517;border-radius:20px}
+.hero{padding:20px 16px;background:radial-gradient(circle at 100% 0%,rgba(217,173,105,.17),transparent 35%),linear-gradient(145deg,#161615,#0d0d0e)}
+.brand{text-align:center;color:var(--gold2);font-size:12px;letter-spacing:.18em}.hero h1{text-align:center;margin:7px 0 4px;font-size:27px}.sub{text-align:center;color:var(--muted);font-size:13px}
+.login{max-width:520px;margin:10vh auto;padding:22px}.login .logo{font-size:36px;text-align:center}.login h2{text-align:center;margin:8px 0 4px}.login p{text-align:center;color:var(--muted);line-height:1.5}
+.field{margin-top:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #453d32;background:#101012;color:var(--text);outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+.btn{border:0;border-radius:13px;padding:12px 13px;font-weight:800;cursor:pointer}.primary{background:var(--gold2);color:#17130e}.secondary{background:#282624;color:#f0eae0;border:1px solid #4a4339}.ghost{background:transparent;color:#c8c0b4;border:1px solid #3a352d}.wide{width:100%}.hidden{display:none!important}
+.toprow{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}.date-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px}.date-nav button{padding:7px;border-radius:9px;border:1px solid #3e3931;background:#171719;color:#d6cec2;font-size:12px}
+.scorebox{margin-top:14px;background:#f0e8da;color:#171513;padding:15px;border-radius:16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}.scorebig{font-size:35px;font-weight:850}.scorelabel{font-size:12px;color:#62594f}.badge{background:#d8cdbb;border-radius:999px;padding:8px 10px;font-size:12px;font-weight:800}.progress{height:8px;background:#cfc2ad;border-radius:999px;overflow:hidden;margin-top:7px}.bar{height:100%;width:0;background:#886734;transition:.2s}
+.motivation,.smart{margin-top:10px;padding:11px 12px;border-radius:13px;background:#1c1b19;border:1px solid #3b352d}.motivation b,.smart b{color:var(--gold2)}.motivation span,.smart span{font-size:13px;color:#c7c0b5;line-height:1.45}
+.reward{margin-top:12px;border:1px solid #604d31;border-radius:16px;padding:14px;background:linear-gradient(145deg,#1c1812,#121214)}.reward-top{display:flex;justify-content:space-between;gap:12px}.reward-title{font-weight:800}.reward small{color:#aaa296}.reward-num{font-size:20px;color:var(--gold2);font-weight:850;white-space:nowrap}.rewardbar{height:9px;background:#30291f;border-radius:999px;overflow:hidden;margin-top:10px}.rewardbar>div{height:100%;width:0;background:linear-gradient(90deg,#956b34,#e7c47d)}.milestones{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.mile{text-align:center;padding:6px 2px;border:1px solid #3a342b;border-radius:8px;font-size:9px;color:#777169}.mile.done{background:#241d13;color:var(--gold2);border-color:#765b36}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}.tab{padding:10px;border-radius:12px;border:1px solid #3d382f;background:#171719;color:#bdb5aa;font-weight:750}.tab.active{background:#f0d39b;color:#17130e;border-color:#f0d39b}
+.section-title{font-size:13px;color:var(--gold2);letter-spacing:.08em;margin:18px 4px 8px}.task{padding:14px;margin:9px 0}.task-head{display:flex;gap:11px;align-items:flex-start}.num{min-width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#0b0b0c;border:1px solid #493b29;color:var(--gold2);font-weight:850}.task-main{flex:1}.task-title{font-weight:780;line-height:1.35}.task-rule{font-size:12px;color:var(--muted);margin-top:3px}.points{color:var(--gold2);font-size:18px;font-weight:850}.control{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#202024;border-radius:12px;padding:10px 11px;margin-top:11px}.control label{font-size:13px}.check{width:25px;height:25px;accent-color:#b68a4c}.stepper{display:flex;align-items:center;gap:6px}.stepper button{width:37px;height:37px;border-radius:10px;border:1px solid #51483a;background:#111113;color:var(--gold2);font-size:20px}.stepper input{width:65px;text-align:center;padding:8px}.hint{font-size:11px;color:#8f8980;margin-top:6px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+.panel{padding:15px;margin-top:10px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{background:#1b1b1e;border:1px solid #302d29;border-radius:14px;padding:12px}.metric small{color:var(--muted)}.metric b{display:block;color:var(--gold2);font-size:22px;margin-top:2px}
+.memberrow,.rankrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid #2b2824}.memberrow:last-child,.rankrow:last-child{border-bottom:0}.avatar{width:35px;height:35px;border-radius:50%;display:grid;place-items:center;background:#26231e;border:1px solid #4e432f;color:var(--gold2);font-weight:850}.name{font-weight:750}.meta{font-size:11px;color:var(--muted);margin-top:2px}.rscore{font-weight:850;color:var(--gold2);text-align:right}.rankno{width:26px;text-align:center;font-weight:850}.you{background:#211c14;border-radius:12px;padding-left:7px;padding-right:7px}
+.status-ok{color:var(--ok)}.status-wait{color:#908980}.status-low{color:#e5b460}.empty{font-size:13px;color:var(--muted);padding:12px 0}
+.statrows{border:1px solid #302d29;border-radius:14px;overflow:hidden}.statrow{display:grid;grid-template-columns:1fr auto;gap:10px;padding:11px 12px;background:#18181a;border-bottom:1px solid #2b2824;font-size:13px}.statrow:last-child{border-bottom:0}.statrow b{color:var(--gold2)}
+.note{font-size:12px;color:#999187;line-height:1.55}.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) translateY(16px);background:#f1e9db;color:#17130e;border-radius:999px;padding:9px 13px;font-size:12px;font-weight:850;opacity:0;transition:.2s;z-index:50}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sync{font-size:11px;color:#888177;text-align:center;margin-top:10px}
+@media(max-width:520px){.wrap{padding-left:9px;padding-right:9px}.toprow{grid-template-columns:1fr}.milestones{grid-template-columns:repeat(4,1fr)}.hero h1{font-size:24px}}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="wrap">
+  <section class="panel login">
+    <div class="logo">⚫</div>
+    <div class="brand">BLACK POWER</div>
+    <h2>黑勢力共用積分站</h2>
+    <p>輸入隊伍碼後選擇自己。完成多少就先記多少，不用等全部做完才回報。</p>
+    <div class="field">
+      <label>黑勢力隊伍碼</label>
+      <input id="teamCode" type="password" placeholder="輸入隊伍碼" autocomplete="off">
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 1px;color:#aaa298;font-size:12px">
+      <input id="rememberCode" type="checkbox" style="width:18px;height:18px"> 在這台裝置記住隊伍碼
+    </label>
+    <button id="unlockBtn" class="btn primary wide">進入黑勢力</button>
+    <div id="loginMsg" class="note" style="text-align:center;margin-top:10px"></div>
+  </section>
+</div>
+
+<div id="app" class="wrap hidden">
+  <section class="hero">
+    <div class="brand">BLACK POWER · 黑勢力</div>
+    <h1>每日行動積分站</h1>
+    <div class="sub">共用即時戰況｜做一項、記一項、每一分都有累積</div>
+
+    <div class="toprow">
+      <div class="field" style="margin-top:0">
+        <label>我是</label>
+        <select id="memberSelect"></select>
+      </div>
+      <div class="field" style="margin-top:0">
+        <label>回報日期</label>
+        <input id="date" type="date">
+        <div class="date-nav">
+          <button id="prevDate">← 前一天</button>
+          <button id="todayDate">今天</button>
+          <button id="nextDate">後一天 →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scorebox">
+      <div>
+        <div class="scorelabel">今日即時總分</div>
+        <div><span id="score" class="scorebig">0</span> 分</div>
+        <div class="progress"><div id="bar" class="bar"></div></div>
+      </div>
+      <div id="badge" class="badge">差 5 分達標</div>
+    </div>
+
+    <div class="motivation"><b id="motivationTitle">今天還沒開張</b><br><span id="motivationText">先完成一項就先記一項。</span></div>
+    <div class="smart"><b>🎯 最快補分</b><br><span id="smartTip">先挑一個最容易完成的行動。</span></div>
+
+    <div class="reward">
+      <div class="reward-top">
+        <div><div class="reward-title">🏆 350 點米其林挑戰</div><small>個人累積｜集滿解鎖 NT$5,000 以上米其林二星饗宴</small></div>
+        <div class="reward-num"><span id="rewardScore">0</span> / 350</div>
+      </div>
+      <div class="rewardbar"><div id="rewardBar"></div></div>
+      <div class="milestones">
+        <div class="mile" data-mile="50">50</div><div class="mile" data-mile="100">100</div><div class="mile" data-mile="150">150</div>
+        <div class="mile" data-mile="200">200</div><div class="mile" data-mile="250">250</div><div class="mile" data-mile="300">300</div><div class="mile" data-mile="350">350 🏆</div>
+      </div>
+      <div class="note" id="rewardLeft" style="margin-top:7px">還差 350 點</div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="checkin">今日打卡</button>
+    <button class="tab" data-tab="battle">黑勢力戰況</button>
+    <button class="tab" data-tab="mine">我的統計</button>
+  </div>
+
+  <main id="checkinTab">
+    <div class="section-title">TODAY'S ACTIONS</div>
+
+    <section class="task">
+      <div class="task-head"><div class="num">01</div><div class="task-main"><div class="task-title">PO 輪播貼文／影片</div><div class="task-rule">完成 +1 分</div></div><div class="points"><span id="p1">0</span> 分</div></div>
+      <div class="control"><label>今日有完成</label><input id="post" class="check" type="checkbox"></div>
+    </section>
+
+    <section class="task">
+      <div class="task-head"><div class="num">02</div><div class="task-main"><div class="task-title">獲得客需、財務結構並完成回報</div><div class="task-rule">每 1 位 +1 分</div></div><div class="points"><span id="p2">0</span> 分</div></div>
+      <div class="control"><label>今日完成幾位？</label><div class="stepper"><button data-minus="needs">−</button><input id="needs" type="number" min="0" value="0"><button data-plus="needs">＋</button></div></div>
+    </section>
+
+    <section class="task">
+      <div class="task-head"><div class="num">03</div><div class="task-main"><div class="task-title">預告邀約</div><div class="task-rule">每滿 6 位 +2 分</div></div><div class="points"><span id="p3">0</span> 分</div></div>
+      <div class="control"><label>今日預告幾位？</label><div class="stepper"><button data-minus="invite">−</button><input id="invite" type="number" min="0" value="0"><button data-plus="invite">＋</button></div></div>
+      <div id="inviteHint" class="hint">再 6 位可得 2 分</div>
+    </section>
+
+    <section class="task">
+      <div class="task-head"><div class="num">04</div><div class="task-main"><div class="task-title">1 對 1 見朋友並拍照</div><div class="task-rule">每 1 位 +2 分</div></div><div class="points"><span id="p4">0</span> 分</div></div>
+      <div class="control"><label>今日見幾位？</label><div class="stepper"><button data-minus="meet">−</button><input id="meet" type="number" min="0" value="0"><button data-plus="meet">＋</button></div></div>
+    </section>
+
+    <section class="task">
+      <div class="task-head"><div class="num">05</div><div class="task-main"><div class="task-title">每日限動</div><div class="task-rule">6 篇以上，其中至少 3 篇財商 → +3 分</div></div><div class="points"><span id="p5">0</span> 分</div></div>
+      <div class="control"><label>今日限動篇數</label><div class="stepper"><button data-minus="stories">−</button><input id="stories" type="number" min="0" value="0"><button data-plus="stories">＋</button></div></div>
+      <div class="control"><label>其中財商篇數</label><div class="stepper"><button data-minus="financeStories">−</button><input id="financeStories" type="number" min="0" value="0"><button data-plus="financeStories">＋</button></div></div>
+      <div id="storyHint" class="hint">達成 6 篇限動＋3 篇財商可得 3 分</div>
+    </section>
+
+    <section class="task">
+      <div class="task-head"><div class="num">06</div><div class="task-main"><div class="task-title">看建議書並拍照</div><div class="task-rule">每 1 位 +3 分</div></div><div class="points"><span id="p6">0</span> 分</div></div>
+      <div class="control"><label>今日完成幾位？</label><div class="stepper"><button data-minus="proposal">−</button><input id="proposal" type="number" min="0" value="0"><button data-plus="proposal">＋</button></div></div>
+    </section>
+
+    <div class="actions">
+      <button id="saveBtn" class="btn primary">儲存今日戰績</button>
+      <button id="copyBtn" class="btn secondary">複製群組回報</button>
+    </div>
+    <button id="refreshBtn" class="btn ghost wide" style="margin-top:8px">重新同步共用戰況</button>
+    <div id="syncText" class="sync">尚未同步</div>
+  </main>
+
+  <main id="battleTab" class="hidden">
+    <section class="panel">
+      <div class="section-title" style="margin-top:0">⚫ 今日黑勢力</div>
+      <div class="metrics">
+        <div class="metric"><small>今日已回報</small><b id="todayReported">0 / 7</b></div>
+        <div class="metric"><small>今日全隊總分</small><b id="teamTodayScore">0 分</b></div>
+      </div>
+      <div id="todayMembers" style="margin-top:8px"></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title" style="margin-top:0">🏆 本週排行榜</div>
+      <div id="ranking"></div>
+      <div id="rankNudge" class="motivation" style="margin-top:12px"><b>你的排名提示</b><br><span>同步後顯示。</span></div>
+    </section>
+  </main>
+
+  <main id="mineTab" class="hidden">
+    <section class="panel">
+      <div class="section-title" style="margin-top:0">我的戰績</div>
+      <div class="metrics">
+        <div class="metric"><small>🔥 連續回報</small><b id="streak">0 天</b></div>
+        <div class="metric"><small>✅ 本月達標</small><b id="monthHits">0 天</b></div>
+        <div class="metric"><small>本週積分</small><b id="weekScore">0 分</b></div>
+        <div class="metric"><small>本月積分</small><b id="monthScore">0 分</b></div>
+      </div>
+      <div id="mineAchievement" class="motivation"><b>黑勢力任務</b><br><span>先留下第一筆紀錄。</span></div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title" style="margin-top:0">本月行動量</div>
+      <div class="statrows">
+        <div class="statrow"><span>PO 輪播／影片</span><b id="statPost">0 天</b></div>
+        <div class="statrow"><span>客需／財務結構</span><b id="statNeeds">0 位</b></div>
+        <div class="statrow"><span>預告邀約</span><b id="statInvite">0 位</b></div>
+        <div class="statrow"><span>1 對 1 見朋友</span><b id="statMeet">0 位</b></div>
+        <div class="statrow"><span>限動條件達成</span><b id="statStories">0 天</b></div>
+        <div class="statrow"><span>看建議書</span><b id="statProposal">0 位</b></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="note" style="text-align:center;margin:18px 6px 0">
+    輕量共用版：隊伍碼用於進入與資料存取；未使用個人帳號登入，因此請勿代替其他組員修改資料。
+  </div>
+</div>
+
+<div id="toast" class="toast">完成</div>
+
+<script>
+const SUPABASE_URL = "https://rmhnujksgsiktqdpnxdl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LBKlEwc2dMrkJaMPhnpYCA__0N4tioU";
+let db=null, members=[], records=[], activeCode="";
+const $=id=>document.getElementById(id);
+const fieldIds=["post","needs","invite","meet","stories","financeStories","proposal"];
+const numIds=["needs","invite","meet","stories","financeStories","proposal"];
+
+function n(id){return Math.max(0,parseInt($(id).value||0,10))}
+function todayYMD(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function ymd(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function weekStart(s){const d=new Date(s+"T12:00:00"),day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return d}
+function scoreOf(s){
+  const p1=s.post?1:0,p2=s.needs,p3=Math.floor(s.invite/6)*2,p4=s.meet*2,p5=(s.stories>=6&&s.financeStories>=3)?3:0,p6=s.proposal*3;
+  return {p1,p2,p3,p4,p5,p6,total:p1+p2+p3+p4+p5+p6}
+}
+function formState(){return {post:$("post").checked,needs:n("needs"),invite:n("invite"),meet:n("meet"),stories:n("stories"),financeStories:n("financeStories"),proposal:n("proposal")}}
+function motivation(total){
+  if(total===0)return["今天還沒開張","不用等全部做完，先完成一項就先記一項。"];
+  if(total<=2)return["有開始就有分","已經不是 0 分了，先把做過的留下來。"];
+  if(total<=4)return["🔥 快到了","現在停在這裡最可惜，再補一點就達標。"];
+  if(total<=7)return["✅ 今日低標達成","基本盤守住了，接下來每一分都在拉開差距。"];
+  if(total<=11)return["⚡ 今天火力很夠","不只是達標，是在替 350 點加速。"];
+  return["🏆 今天殺瘋了","這不是打卡，是戰績。黑勢力積分正在暴衝。"]
+}
+function smartSuggestion(s,p){
+  const gap=Math.max(0,5-p.total);
+  if(!gap)return "今日已達標；再多拿的每一分，都會繼續累積到 350 點。";
+  let choices=[];
+  if(!s.post)choices.push([1,"PO 1 篇輪播／影片"]);
+  choices.push([1,"完成 1 位客需／財務結構"]);
+  const rem=s.invite%6,need=rem===0?6:6-rem; choices.push([2,`再預告邀約 ${need} 位`]);
+  choices.push([2,"見 1 位朋友並拍照"]);
+  if(!(s.stories>=6&&s.financeStories>=3))choices.push([3,"補到限動 6 篇＋財商 3 篇"]);
+  choices.push([3,"看 1 份建議書並拍照"]);
+  let best=null;
+  for(let mask=1;mask<(1<<choices.length);mask++){let pts=0,items=[];for(let i=0;i<choices.length;i++)if(mask&(1<<i)){pts+=choices[i][0];items.push(choices[i][1])}
+    if(pts>=gap && (!best || pts-gap<best.over || (pts-gap===best.over&&items.length<best.items.length)))best={pts,items,over:pts-gap};
+  }
+  return `還差 ${gap} 分。最快可以：${best.items.join(" ＋ ")} → +${best.pts} 分。`
+}
+function updateForm(){
+  const s=formState(),p=scoreOf(s);
+  ["p1","p2","p3","p4","p5","p6"].forEach(k=>$(k).textContent=p[k]); $("score").textContent=p.total; $("bar").style.width=Math.min(100,p.total/5*100)+"%";
+  const gap=Math.max(0,5-p.total); $("badge").textContent=p.total>=5?"✓ 今日已達標":`差 ${gap} 分達標`;
+  const m=motivation(p.total);$("motivationTitle").textContent=m[0];$("motivationText").textContent=m[1];$("smartTip").textContent=smartSuggestion(s,p);
+  const rem=s.invite%6;$("inviteHint").textContent=rem===0&&s.invite>0?`已完成 ${Math.floor(s.invite/6)} 組，共 ${p.p3} 分`:`再 ${rem===0?6:6-rem} 位可再得 2 分`;
+  $("storyHint").textContent=(s.stories>=6&&s.financeStories>=3)?"✓ 已達限動條件，獲得 3 分":`還差：限動 ${Math.max(0,6-s.stories)} 篇、財商 ${Math.max(0,3-s.financeStories)} 篇`;
+}
+function clearForm(){ $("post").checked=false; numIds.forEach(id=>$(id).value=0); updateForm() }
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1500)}
+
+async function unlock(){
+  const code=$("teamCode").value.trim(); if(!code){$("loginMsg").textContent="請輸入隊伍碼";return}
+  $("loginMsg").textContent="驗證中…";
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{global:{headers:{"x-team-code":code}}});
+  const {data,error}=await db.from("members").select("id,name").eq("active",true).order("name");
+  if(error||!data||data.length===0){$("loginMsg").textContent="隊伍碼不正確，或目前無法連線。";return}
+  activeCode=code;members=data;
+  if($("rememberCode").checked)localStorage.setItem("blackPowerTeamCode",code); else localStorage.removeItem("blackPowerTeamCode");
+  $("memberSelect").innerHTML=members.map(m=>`<option value="${m.id}">${m.name}</option>`).join("");
+  const saved=localStorage.getItem("blackPowerMember"); if(saved&&members.some(m=>m.id===saved))$("memberSelect").value=saved;
+  $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");
+  await syncAll(); await loadSelectedDay();
+}
+async function syncAll(){
+  if(!db)return;
+  const {data,error}=await db.from("daily_records").select("*").order("record_date",{ascending:false});
+  if(error){toast("同步失敗");return}
+  records=data||[]; renderAll(); $("syncText").textContent="已同步："+new Date().toLocaleTimeString("zh-TW",{hour:"2-digit",minute:"2-digit"});
+}
+function selectedMember(){return members.find(m=>m.id===$("memberSelect").value)}
+function memberRecords(id){return records.filter(r=>r.member_id===id)}
+function renderAll(){
+  const mid=$("memberSelect").value,date=$("date").value||todayYMD(),mine=memberRecords(mid);
+  const reward=mine.reduce((s,r)=>s+(r.total_score||0),0),pct=Math.min(100,Math.round(reward/350*100));
+  $("rewardScore").textContent=reward;$("rewardBar").style.width=pct+"%";$("rewardLeft").textContent=reward>=350?"🎉 已解鎖米其林二星饗宴！":`還差 ${350-reward} 點`;
+  document.querySelectorAll("[data-mile]").forEach(x=>x.classList.toggle("done",reward>=Number(x.dataset.mile)));
+  renderBattle(date); renderMine(mid,date,mine,reward);
+}
+function renderBattle(date){
+  const dayRows=records.filter(r=>r.record_date===date),rowMap=new Map(dayRows.map(r=>[r.member_id,r]));
+  $("todayReported").textContent=`${dayRows.length} / ${members.length}`;
+  $("teamTodayScore").textContent=dayRows.reduce((s,r)=>s+(r.total_score||0),0)+" 分";
+  $("todayMembers").innerHTML=members.map(m=>{const r=rowMap.get(m.id),sc=r?.total_score??null,status=sc===null?["尚未回報","status-wait"]:sc>=5?["✓ 已達標","status-ok"]:[`🔥 差 ${5-sc} 分`,"status-low"];
+    return `<div class="memberrow"><div class="avatar">${m.name.slice(0,1)}</div><div><div class="name">${m.name}</div><div class="meta ${status[1]}">${status[0]}</div></div><div class="rscore">${sc===null?"—":sc+" 分"}</div></div>`}).join("");
+  const ws=weekStart(date),we=new Date(ws);we.setDate(we.getDate()+6);
+  const ranks=members.map(m=>({m,score:memberRecords(m.id).filter(r=>{const d=new Date(r.record_date+"T12:00:00");return d>=ws&&d<=we}).reduce((s,r)=>s+(r.total_score||0),0)})).sort((a,b)=>b.score-a.score||a.m.name.localeCompare(b.m.name));
+  const myid=$("memberSelect").value;
+  $("ranking").innerHTML=ranks.map((x,i)=>`<div class="rankrow ${x.m.id===myid?"you":""}"><div class="rankno">${i<3?["🥇","🥈","🥉"][i]:i+1}</div><div><div class="name">${x.m.name}${x.m.id===myid?"（你）":""}</div><div class="meta">本週累積</div></div><div class="rscore">${x.score} 分</div></div>`).join("");
+  const idx=ranks.findIndex(x=>x.m.id===myid),me=ranks[idx];
+  let msg=idx===0?`目前第 1 名，領先下一名 ${ranks[1]?Math.max(0,me.score-ranks[1].score):me.score} 分。`:`目前第 ${idx+1} 名，距離上一名還差 ${Math.max(0,ranks[idx-1].score-me.score)} 分。`;
+  $("rankNudge").innerHTML=`<b>⚔️ 排名提示</b><br><span>${msg}</span>`;
+}
+function streak(rows,date){
+  const set=new Set(rows.map(r=>r.record_date));let d=new Date(date+"T12:00:00"),count=0;
+  while(set.has(ymd(d))){count++;d.setDate(d.getDate()-1)} return count;
+}
+function renderMine(mid,date,mine,reward){
+  const ym=date.slice(0,7),month=mine.filter(r=>r.record_date.slice(0,7)===ym),ws=weekStart(date),we=new Date(ws);we.setDate(we.getDate()+6),week=mine.filter(r=>{const d=new Date(r.record_date+"T12:00:00");return d>=ws&&d<=we});
+  const st=streak(mine,date),hits=month.filter(r=>r.total_score>=5).length,w=week.reduce((s,r)=>s+r.total_score,0),mo=month.reduce((s,r)=>s+r.total_score,0);
+  $("streak").textContent=st+" 天";$("monthHits").textContent=hits+" 天";$("weekScore").textContent=w+" 分";$("monthScore").textContent=mo+" 分";
+  $("statPost").textContent=month.filter(r=>r.post_done).length+" 天";$("statNeeds").textContent=month.reduce((s,r)=>s+r.needs_count,0)+" 位";$("statInvite").textContent=month.reduce((s,r)=>s+r.invite_count,0)+" 位";$("statMeet").textContent=month.reduce((s,r)=>s+r.meet_count,0)+" 位";$("statStories").textContent=month.filter(r=>r.stories_count>=6&&r.finance_stories_count>=3).length+" 天";$("statProposal").textContent=month.reduce((s,r)=>s+r.proposal_count,0)+" 位";
+  let msg="今天先留下第一筆紀錄。";if(reward>=300)msg=`距離 350 點只剩 ${Math.max(0,350-reward)} 點，終點就在前面。`;else if(reward>=200)msg="已突破 200 點，正式進入後半場。";else if(reward>=100)msg="已跨過 100 點，這已經不是偶爾打卡。";else if(st>=7)msg=`連續回報 ${st} 天，節奏很穩。`;else if(st>=3)msg=`連續回報 ${st} 天，先把每天出現這件事守住。`;
+  $("mineAchievement").innerHTML=`<b>黑勢力任務</b><br><span>${msg}</span>`;
+}
+async function loadSelectedDay(){
+  clearForm(); const mid=$("memberSelect").value,date=$("date").value,r=records.find(x=>x.member_id===mid&&x.record_date===date); if(!r)return;
+  $("post").checked=!!r.post_done;$("needs").value=r.needs_count;$("invite").value=r.invite_count;$("meet").value=r.meet_count;$("stories").value=r.stories_count;$("financeStories").value=r.finance_stories_count;$("proposal").value=r.proposal_count;updateForm();
+}
+async function save(){
+  const m=selectedMember(),date=$("date").value,s=formState(); if(!m||!date)return;
+  const payload={member_id:m.id,record_date:date,post_done:s.post,needs_count:s.needs,invite_count:s.invite,meet_count:s.meet,stories_count:s.stories,finance_stories_count:s.financeStories,proposal_count:s.proposal};
+  $("saveBtn").disabled=true;$("saveBtn").textContent="儲存中…";
+  const {error}=await db.from("daily_records").upsert(payload,{onConflict:"member_id,record_date"});
+  $("saveBtn").disabled=false;$("saveBtn").textContent="儲存今日戰績";
+  if(error){console.error(error);toast("儲存失敗");return}
+  localStorage.setItem("blackPowerMember",m.id);await syncAll();toast("戰績已同步給黑勢力 🔥");
+}
+async function copyReport(){
+  const m=selectedMember(),s=formState(),p=scoreOf(s),gap=Math.max(0,5-p.total),reward=memberRecords(m.id).reduce((a,r)=>a+(r.total_score||0),0);
+  const txt=`⚫ 黑勢力｜${$("date").value} 戰績\n${m.name}\n\n1️⃣ PO 輪播／影片：${s.post?"✅":"—"} +${p.p1}\n2️⃣ 客需／財務結構：${s.needs} 位 +${p.p2}\n3️⃣ 預告邀約：${s.invite} 位 +${p.p3}\n4️⃣ 1 對 1 見朋友：${s.meet} 位 +${p.p4}\n5️⃣ 限動：${s.stories} 篇／財商 ${s.financeStories} 篇 +${p.p5}\n6️⃣ 看建議書：${s.proposal} 位 +${p.p6}\n\n今日總分：${p.total} 分\n${p.total>=5?"✅ 已達每日低標":`🔥 先回報，還差 ${gap} 分達標`}\n🏆 350 點累積：約 ${reward} / 350`;
+  try{await navigator.clipboard.writeText(txt);toast("戰績回報已複製")}catch(e){prompt("複製以下內容",txt)}
+}
+function shiftDate(d){const x=new Date($("date").value+"T12:00:00");x.setDate(x.getDate()+d);$("date").value=ymd(x);loadSelectedDay();renderAll()}
+function switchTab(name){document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===name));["checkin","battle","mine"].forEach(x=>$(x+"Tab").classList.toggle("hidden",x!==name));if(name!=="checkin")syncAll()}
+
+document.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{const id=b.dataset.plus;$(id).value=n(id)+1;updateForm()});
+document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>{const id=b.dataset.minus;$(id).value=Math.max(0,n(id)-1);updateForm()});
+fieldIds.forEach(id=>$(id).addEventListener("input",updateForm));
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
+$("unlockBtn").onclick=unlock;$("teamCode").addEventListener("keydown",e=>{if(e.key==="Enter")unlock()});
+$("memberSelect").onchange=async()=>{localStorage.setItem("blackPowerMember",$("memberSelect").value);await loadSelectedDay();renderAll()};
+$("date").onchange=async()=>{await loadSelectedDay();renderAll()};
+$("prevDate").onclick=()=>shiftDate(-1);$("nextDate").onclick=()=>shiftDate(1);$("todayDate").onclick=()=>{$("date").value=todayYMD();loadSelectedDay();renderAll()};
+$("saveBtn").onclick=save;$("copyBtn").onclick=copyReport;$("refreshBtn").onclick=syncAll;
+$("date").value=todayYMD();updateForm();
+
+const savedCode=localStorage.getItem("blackPowerTeamCode"); if(savedCode){$("teamCode").value=savedCode;$("rememberCode").checked=true;setTimeout(unlock,150)}
+setInterval(()=>{if(db&&!document.hidden)syncAll()},15000);
+</script>
+</body>
+</html>
